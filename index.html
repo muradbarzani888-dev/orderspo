@@ -170,49 +170,45 @@ button.go:disabled{opacity:.5;cursor:default}
   border-top-color:#06282B;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-3px}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin{animation-duration:2s}}
-/* Rate card: the price "crash" animation on the home view (v24) */
-.rt{position:relative;overflow:hidden;border-radius:16px;margin-bottom:22px;padding:46px 18px 18px;cursor:pointer;
-  background:radial-gradient(260px 200px at 85% 70%,rgba(63,227,210,.18),transparent 70%),
-    radial-gradient(220px 180px at 10% 40%,rgba(255,77,90,.10),transparent 70%),#081418;
+/* Rate cover: compact price "crash" banner on the home view (v25) */
+.rt{position:relative;overflow:hidden;border-radius:14px;margin-bottom:18px;padding:34px 14px 12px;cursor:pointer;
+  background:radial-gradient(220px 140px at 20% 80%,rgba(63,227,210,.20),transparent 70%),#081418;
   border:1px solid rgba(63,227,210,.25);-webkit-tap-highlight-color:transparent}
-.rt::before{content:"";position:absolute;inset:0;pointer-events:none;
-  background-image:linear-gradient(rgba(63,227,210,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(63,227,210,.07) 1px,transparent 1px);
-  background-size:24px 24px;-webkit-mask-image:radial-gradient(closest-side,#000 40%,transparent);mask-image:radial-gradient(closest-side,#000 40%,transparent)}
-.rt-tick{position:absolute;top:0;left:-20px;right:-20px;height:30px;background:#3FE3D2;color:#040C0F;overflow:hidden;
-  transform:rotate(-1.6deg) translateY(4px);direction:ltr}
+.rt-tick{position:absolute;top:0;left:-20px;right:-20px;height:24px;background:#3FE3D2;color:#040C0F;overflow:hidden;
+  transform:rotate(-1.2deg) translateY(2px);direction:ltr;z-index:2}
 .rt-rail{display:flex;width:max-content;animation:rtTick 22s linear infinite}
-.rt-rail span{display:inline-flex;align-items:center;gap:12px;padding-right:12px;height:30px;white-space:nowrap;font:800 12.5px "Noto Kufi Arabic","Archivo",sans-serif}
-.rt-rail b{font:900 12.5px "Archivo",sans-serif;letter-spacing:.5px;unicode-bidi:isolate}
-.rt-rail i{font-style:normal;font-size:9px}
+.rt-rail span{display:inline-flex;align-items:center;gap:10px;padding-right:10px;height:24px;white-space:nowrap;font:800 11px "Noto Kufi Arabic","Archivo",sans-serif}
+.rt-rail b{font:900 11px "Archivo",sans-serif;letter-spacing:.4px;unicode-bidi:isolate}
+.rt-rail i{font-style:normal;font-size:8px}
 .rt-rail em{font-style:normal;unicode-bidi:isolate}
 @keyframes rtTick{to{transform:translateX(-50%)}}
-.rt-top{position:relative;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.rt-live{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;padding:3px 11px 5px;border:1px solid rgba(255,255,255,.22);border-radius:99px}
-.rt-live i{width:8px;height:8px;border-radius:50%;background:#FF4D5A;box-shadow:0 0 0 4px rgba(255,77,90,.22),0 0 10px #FF4D5A;animation:rtBlink 1.1s ease-in-out infinite}
+.rt-chart{position:absolute;left:8px;right:8px;bottom:6px;width:calc(100% - 16px);height:72%;opacity:.42;pointer-events:none}
+.rt-top{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rt-head{font-size:17px;font-weight:800;line-height:1.3;white-space:nowrap}
+.rt-head em{font-style:normal;color:#3FE3D2;text-shadow:0 0 16px rgba(63,227,210,.45);display:inline-block}
+.rt-live{display:inline-block;width:7px;height:7px;border-radius:50%;background:#FF4D5A;box-shadow:0 0 0 3px rgba(255,77,90,.22),0 0 8px #FF4D5A;margin-inline-end:7px;vertical-align:3px;animation:rtBlink 1.1s ease-in-out infinite}
 @keyframes rtBlink{50%{opacity:.35}}
-.rt-no1{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:#3FE3D2;border:1.5px dashed #3FE3D2;border-radius:99px;padding:3px 10px 5px;background:rgba(63,227,210,.08);transform:rotate(-4deg)}
-.rt-no1 b{font:900 13px "Archivo",sans-serif;direction:ltr}
-.rt-head{position:relative;font-size:27px;font-weight:800;line-height:1.35}
-.rt-head em{font-style:normal;color:#3FE3D2;text-shadow:0 0 22px rgba(63,227,210,.45);display:inline-block}
-.rt-sub{position:relative;color:#A9C6C8;font-size:12.5px;margin-top:2px}
-.rt-chart{position:relative;display:block;width:100%;height:auto;margin:6px 0 0;overflow:visible}
-.rt-num{position:relative;display:flex;align-items:baseline;justify-content:center;gap:8px;direction:ltr;margin-top:-4px}
-.rt-num span{font:900 56px/1 "Archivo",sans-serif;letter-spacing:-2px;font-variant-numeric:tabular-nums;
+.rt-no1{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;color:#3FE3D2;border:1.5px dashed #3FE3D2;border-radius:99px;padding:2px 8px 4px;background:rgba(8,20,24,.7);transform:rotate(-4deg);white-space:nowrap}
+.rt-no1 b{font:900 11.5px "Archivo",sans-serif;direction:ltr}
+.rt-mid{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;direction:ltr}
+.rt-num{display:flex;align-items:baseline;gap:5px}
+.rt-num span{font:900 40px/1 "Archivo",sans-serif;letter-spacing:-1.5px;font-variant-numeric:tabular-nums;
   background:linear-gradient(180deg,#fff 15%,#A6FFF5 60%,#3FE3D2 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 6px 20px rgba(63,227,210,.35));display:inline-block}
+  filter:drop-shadow(0 4px 14px rgba(63,227,210,.35));display:inline-block;transform-origin:left center}
 .rt-num span.hot{background-image:linear-gradient(180deg,#fff 15%,#FFD1C2 60%,#FF8A6A 100%)}
-.rt-num small{font:800 15px "Archivo",sans-serif;color:#7FA3A6;letter-spacing:1px}
-.rt-row{position:relative;display:flex;justify-content:space-between;align-items:center;margin-top:10px;direction:ltr}
-.rt-eq{font:900 26px "Archivo",sans-serif;display:flex;align-items:center;gap:8px}
-.rt-eq i{display:inline-block;width:24px;height:16px;border-top:5px solid #3FE3D2;border-bottom:5px solid #3FE3D2;border-radius:2px}
-.rt-drop{display:inline-flex;align-items:center;gap:6px;background:#FF4D5A;color:#fff;border-radius:11px;padding:4px 12px 6px;font:900 18px "Archivo",sans-serif;box-shadow:0 8px 20px rgba(255,77,90,.3)}
-.rt-drop small{font:800 11.5px "Noto Kufi Arabic",sans-serif}
-.rt-feats{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:12px}
-.rt-feats span{font-size:11px;font-weight:600;padding:3px 8px 5px;border-radius:99px;background:rgba(63,227,210,.09);border:1px solid rgba(63,227,210,.35);white-space:nowrap}
-.rt-feats b{font-family:"Archivo",sans-serif;color:#3FE3D2}
-.rt-flash{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(240px 160px at 50% 66%,rgba(63,227,210,.55),transparent 70%)}
-.rt-replay{position:absolute;bottom:6px;left:10px;font-size:10px;color:#3E545B}
-@media (prefers-reduced-motion:reduce){.rt-rail,.rt-live i{animation:none}}
+.rt-num small{font:800 11px "Archivo",sans-serif;color:#7FA3A6;letter-spacing:.5px}
+.rt-side{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.rt-was{font:800 13px "Archivo",sans-serif;color:#8AA3A6;position:relative;display:inline-block}
+.rt-was i{position:absolute;left:-3px;top:52%;height:2.4px;border-radius:2px;background:#FF4D5A;transform:rotate(-6deg);width:0}
+.rt-eq{font:900 18px "Archivo",sans-serif;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.rt-eq i{display:inline-block;width:15px;height:11px;border-top:3.5px solid #3FE3D2;border-bottom:3.5px solid #3FE3D2;border-radius:2px}
+.rt-bot{position:relative;display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px}
+.rt-feat{font-size:10.5px;color:#A9C6C8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt-feat b{font-family:"Archivo",sans-serif;color:#3FE3D2}
+.rt-drop{display:inline-flex;align-items:center;gap:4px;background:#FF4D5A;color:#fff;border-radius:8px;padding:2px 8px 4px;font:900 12.5px "Archivo",sans-serif;box-shadow:0 6px 14px rgba(255,77,90,.3);white-space:nowrap;direction:ltr}
+.rt-drop small{font:800 10px "Noto Kufi Arabic",sans-serif}
+.rt-flash{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(200px 110px at 30% 55%,rgba(63,227,210,.5),transparent 70%)}
+@media (prefers-reduced-motion:reduce){.rt-rail,.rt-live{animation:none}}
 </style>
 </head>
 <body>
@@ -231,29 +227,28 @@ button.go:disabled{opacity:.5;cursor:default}
   <section id="form-view">
     <div class="rt" id="rt" role="button" tabindex="0">
       <div class="rt-tick" aria-hidden="true"><div class="rt-rail" id="rt-rail"></div></div>
-      <div class="rt-top"><span class="rt-live"><i></i><span data-t="rtLive"></span></span><span class="rt-no1" id="rt-no1"><b>#1</b><span data-t="rtNo1"></span></span></div>
-      <div class="rt-head"><span id="rt-w1" data-t="rtHead1"></span> <em id="rt-w2" data-t="rtHead2"></em></div>
-      <div class="rt-sub" data-t="rtSub"></div>
-      <svg class="rt-chart" viewBox="0 0 360 112" aria-hidden="true">
+      <svg class="rt-chart" viewBox="0 0 360 112" preserveAspectRatio="none" aria-hidden="true">
         <defs>
-          <linearGradient id="rtLn" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF4D5A"/><stop offset=".55" stop-color="#FFB15A"/><stop offset="1" stop-color="#3FE3D2"/></linearGradient>
-          <linearGradient id="rtAr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3FE3D2" stop-opacity=".28"/><stop offset="1" stop-color="#3FE3D2" stop-opacity="0"/></linearGradient>
-          <clipPath id="rtClip"><rect id="rt-rv" x="0" y="0" width="0" height="112"/></clipPath>
+          <linearGradient id="rtLn" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3FE3D2"/><stop offset=".45" stop-color="#FFB15A"/><stop offset="1" stop-color="#FF4D5A"/></linearGradient>
+          <linearGradient id="rtAr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3FE3D2" stop-opacity=".3"/><stop offset="1" stop-color="#3FE3D2" stop-opacity="0"/></linearGradient>
+          <clipPath id="rtClip"><rect id="rt-rv" x="0" y="0" width="360" height="112"/></clipPath>
         </defs>
-        <line x1="12" y1="26" x2="348" y2="26" stroke="rgba(255,77,90,.45)" stroke-width="1" stroke-dasharray="4 4"/>
-        <path clip-path="url(#rtClip)" d="M12 26 L60 22 L94 34 L126 28 L162 50 L194 43 L230 74 L259 66 L295 96 L324 101 L324 112 L12 112Z" fill="url(#rtAr)"/>
-        <path id="rt-line" d="M12 26 L60 22 L94 34 L126 28 L162 50 L194 43 L230 74 L259 66 L295 96 L324 101" fill="none" stroke="url(#rtLn)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
-        <circle cx="12" cy="26" r="4" fill="#FF4D5A"/>
-        <g id="rt-old"><text x="22" y="15" direction="ltr" text-anchor="start" font-family="Archivo" font-weight="800" font-size="14" fill="#8AA3A6" id="rt-was"></text>
-          <line id="rt-strike" x1="20" y1="10" x2="20" y2="10" stroke="#FF4D5A" stroke-width="2.6" stroke-linecap="round"/></g>
-        <g id="rt-head"><circle r="11" fill="#3FE3D2" opacity=".2"/><circle r="6" fill="#3FE3D2"/><circle r="2.6" fill="#fff"/></g>
+        <path clip-path="url(#rtClip)" d="M348 16 L300 12 L266 26 L234 20 L198 44 L166 37 L130 68 L101 60 L65 92 L36 100 L36 112 L348 112Z" fill="url(#rtAr)"/>
+        <path id="rt-line" d="M348 16 L300 12 L266 26 L234 20 L198 44 L166 37 L130 68 L101 60 L65 92 L36 100" fill="none" stroke="url(#rtLn)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+        <g id="rt-head"><circle r="8" fill="#3FE3D2" opacity=".25"/><circle r="4" fill="#3FE3D2"/></g>
       </svg>
-      <div class="rt-num"><span id="rt-n"></span><small>IQD</small></div>
-      <div class="rt-row">
-        <span class="rt-eq" id="rt-eq"><i></i>100 $</span>
+      <div class="rt-top">
+        <div class="rt-head"><span class="rt-live"></span><span id="rt-w1" data-t="rtHead1"></span> <em id="rt-w2" data-t="rtHead2"></em></div>
+        <span class="rt-no1" id="rt-no1"><b>#1</b><span data-t="rtNo1"></span></span>
+      </div>
+      <div class="rt-mid">
+        <div class="rt-num"><span id="rt-n"></span><small>IQD</small></div>
+        <div class="rt-side"><span class="rt-was" id="rt-old"><span id="rt-was"></span><i id="rt-strike"></i></span><span class="rt-eq" id="rt-eq"><i></i>100 $</span></div>
+      </div>
+      <div class="rt-bot">
+        <span class="rt-feat" id="rt-feat"></span>
         <span class="rt-drop" id="rt-drop">↓ <span id="rt-d"></span> <small data-t="rtOff"></small></span>
       </div>
-      <div class="rt-feats" id="rt-feats"><span data-t="rtF1"></span><span data-t="rtF2"></span><span id="rt-f3"></span></div>
       <div class="rt-flash" id="rt-flash"></div>
     </div>
     <div class="order2">
@@ -273,7 +268,7 @@ button.go:disabled{opacity:.5;cursor:default}
     </div>
     <button class="go" id="submit" data-t="cta"></button>
     <p class="hint" data-t="hint"></p>
-    <p style="text-align:center;color:#3E545B;font-size:10px;margin-top:22px;font-family:Archivo,sans-serif">v24</p>
+    <p style="text-align:center;color:#3E545B;font-size:10px;margin-top:22px;font-family:Archivo,sans-serif">v25</p>
   </section>
 
   <section id="result-view" class="hidden">
@@ -880,7 +875,7 @@ $("again").addEventListener("click", () => {
 // Tap the card to replay. Reduced motion shows the final state straight away.
 function paintRateText(){
   const t = T[lang];
-  $("rt-f3").innerHTML = t.rtF3.replace("{d}", `<b dir="ltr">${RATE_DAYS}</b>`);
+  $("rt-feat").innerHTML = [t.rtF1, t.rtF3.replace("{d}", `<b dir="ltr">${RATE_DAYS}</b>`)].map(x => x.replace(/^\S+\s/,"")).join(" · ");
   const rtl = x => `<em dir="rtl">${x}</em>`;
   const unit = `<b>SHEINSPO</b><i>◆</i>${rtl(t.rtTick)}<i>◆</i><b dir="ltr">${iqd(RATE_NOW)} = 100 $</b><i>◆</i>${rtl(t.rtF1.replace(/^\S+\s/,""))}<i>◆</i>${rtl(t.rtF3.replace(/^\S+\s/,"").replace("{d}", `<bdi dir="ltr">${RATE_DAYS}</bdi>`))}<i>◆</i>`;
   $("rt-rail").innerHTML = `<span>${unit.repeat(4)}</span><span>${unit.repeat(4)}</span>`;
@@ -888,8 +883,8 @@ function paintRateText(){
 const RT = (() => {
   const line = $("rt-line"), len = line.getTotalLength(), drop = RATE_WAS - RATE_NOW, sale = drop > 0;
   line.style.strokeDasharray = len;
-  $("rt-was").textContent = iqd(RATE_WAS);
   $("rt-old").style.display = sale ? "" : "none";
+  $("rt-was").textContent = iqd(RATE_WAS);
   $("rt-drop").style.display = sale ? "" : "none";
   const cl = x => Math.max(0, Math.min(1, x)), seg = (t, a, b) => cl((t - a) / (b - a));
   const eo = x => 1 - Math.pow(1 - x, 3), eio = x => x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2;
@@ -903,11 +898,9 @@ const RT = (() => {
     const c = sale ? eio(seg(t, .7, 2.8)) : 1;
     line.style.strokeDashoffset = len * (1 - c);
     const pt = line.getPointAtLength(Math.max(.01, len * c));
-    $("rt-rv").setAttribute("width", pt.x);
+    $("rt-rv").setAttribute("x", pt.x); $("rt-rv").setAttribute("width", 360 - pt.x);
     $("rt-head").setAttribute("transform", `translate(${pt.x} ${pt.y}) scale(${1 + .15 * Math.sin(t * 6)})`);
-    const sk = eo(seg(t, .9, 1.2));
-    $("rt-strike").setAttribute("x2", 20 + 62 * sk);
-    $("rt-strike").setAttribute("y2", 10 - 3 * sk);
+    $("rt-strike").style.width = `calc(${eo(seg(t, .9, 1.2)) * 100}% + 6px)`;
     const n = $("rt-n");
     n.textContent = iqd(Math.round(RATE_WAS - drop * c));
     n.classList.toggle("hot", sale && t < 2.8);
@@ -920,10 +913,7 @@ const RT = (() => {
     $("rt-d").textContent = iqd(Math.round(drop * eo(seg(t, 3.3, 3.9))));
     const b = seg(t, 3.6, 3.95), no1 = $("rt-no1");
     no1.style.opacity = cl(b * 3); no1.style.transform = `rotate(${-4 - 25 * (1 - eo(b))}deg) scale(${1 + 1.2 * (1 - eo(b))})`;
-    [...$("rt-feats").children].forEach((e, i) => {
-      const p = seg(t, 4 + i * .2, 4.4 + i * .2);
-      e.style.opacity = eo(p); e.style.transform = `translateY(${(1 - eo(p)) * 12}px)`;
-    });
+    $("rt-feat").style.opacity = eo(seg(t, 3.9, 4.4));
   }
   function loop(now){
     const t = (now - t0) / 1000;
