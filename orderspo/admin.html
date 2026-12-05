@@ -3615,7 +3615,7 @@ function renderSstat(){
     </div>
     <h2 style="font-size:15px;margin:18px 0 10px">${T_.ssWeekly}</h2>
     ${weeks.map((w, i) => {
-      const p = weeks[i + 1], end = new Date(new Date(w.start + "T00:00:00Z").getTime() + 6 * 864e5).toISOString().slice(0, 10);
+      const p = (w.days === 7 && weeks[i + 1] && weeks[i + 1].days === 7) ? weeks[i + 1] : null, end = new Date(new Date(w.start + "T00:00:00Z").getTime() + 6 * 864e5).toISOString().slice(0, 10);
       return `<div style="background:var(--deep);border-radius:12px;padding:12px 14px;margin-bottom:8px">
         <div style="display:flex;justify-content:space-between;margin-bottom:8px">
           <span class="num" dir="ltr" style="color:var(--teal);font-size:13.5px">${ssDate(w.start)} – ${ssDate(end)}</span>
