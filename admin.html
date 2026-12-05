@@ -145,7 +145,7 @@ textarea{min-height:72px;font-family:"Noto Kufi Arabic",sans-serif;resize:vertic
 
 <div id="app" class="hide">
   <header>
-    <span class="who">بەخێربێیت <b id="me"></b> <span style="color:#3E545B;font-size:10px">v132</span></span>
+    <span class="who">بەخێربێیت <b id="me"></b> <span style="color:#3E545B;font-size:10px">v133</span></span>
     <button id="l-ku" class="on">KU</button>
     <button id="l-ar">AR</button>
     <button id="out">دەرچوون</button>
@@ -997,8 +997,9 @@ async function loadHome(){
   $("h-count").textContent = live.length;
   const sum = k => live.reduce((a, r) => a + Number(r[k] || 0), 0);
   $("h-money").classList.toggle("hide", me.role !== "admin");
-  $("nav-dash").classList.toggle("hide", me.role !== "admin");
-  $("nav-cust").classList.toggle("hide", me.role !== "admin");
+  // staff (Lelaf) see the dashboard and customers too; deposits and deleting stay admin-only
+  $("nav-dash").classList.toggle("hide", false);
+  $("nav-cust").classList.toggle("hide", false);
   $("nav-close").classList.toggle("hide", me.role !== "admin");
   $("nav-scan").classList.toggle("hide", me.role !== "admin");
   $("nav-shein").classList.toggle("hide", me.role !== "admin");
@@ -1303,14 +1304,14 @@ async function openCustomer(id){
     <div style="margin-top:8px">${orows}</div>
     <div id="cu-pmsg"></div>
     <div style="margin-top:22px;text-align:center">
-      <button class="btn warn" id="cu-del">🗑 ${t().custDel}</button>
+      ${me.role === "admin" ? `<button class="btn warn" id="cu-del">🗑 ${t().custDel}</button>` : ""}
     </div>`;
   $("cu-back").addEventListener("click", () => {
     box.classList.add("hide"); $("cu-main").classList.remove("hide");
   });
   // Delete the customer together with everything that hangs off their orders.
   // Two confirms, because this is the one action in the admin that cannot be undone.
-  $("cu-del").addEventListener("click", async () => {
+  if ($("cu-del")) $("cu-del").addEventListener("click", async () => {
     const ids = (os || []).map(o => o.id);
     if (!confirm(t().custDelQ.replace("{n}", ids.length))) return;
     if (!confirm(t().custDelQ2)) return;
