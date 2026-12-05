@@ -145,7 +145,7 @@ textarea{min-height:72px;font-family:"Noto Kufi Arabic",sans-serif;resize:vertic
 
 <div id="app" class="hide">
   <header>
-    <span class="who">بەخێربێیت <b id="me"></b> <span style="color:#3E545B;font-size:10px">v133</span></span>
+    <span class="who">بەخێربێیت <b id="me"></b> <span style="color:#3E545B;font-size:10px">v134</span></span>
     <button id="l-ku" class="on">KU</button>
     <button id="l-ar">AR</button>
     <button id="out">دەرچوون</button>
@@ -1896,7 +1896,15 @@ async function loadDash(){
   renderDash();
 }
 
+// Staff (Lelaf) see the dashboard without money: no money tiles, no amount
+// columns, no file exports. Admins see everything.
+const dashMoney = () => me && me.role === "admin";
+
 function paintTotals(){
+  const money = dashMoney();
+  ["dh-avg", "dh-billed", "dh-paid", "dh-cod"].forEach(id => $(id).parentElement.classList.toggle("hide", !money));
+  $("dh-export").classList.toggle("hide", !money);
+  $("dh-exp-courier").classList.toggle("hide", !money);
   const live = dashRows.filter(r => r.status !== "cancelled");
   const sum = k => live.reduce((a,r)=>a+Number(r[k]||0),0);
   $("dh-n").textContent = live.length;
@@ -1908,8 +1916,8 @@ function paintTotals(){
   const pendSum = pend.reduce((a,r)=>a+Number(r.balance_iqd||0),0);
   const delivSum = sum("balance_iqd") - pendSum;
   // delivered orders where the recorded cash is short of the balance = real debt
-  $("dh-debt-tile").classList.toggle("hide", !hasCollect);
-  if (hasCollect){
+  $("dh-debt-tile").classList.toggle("hide", !hasCollect || !money);
+  if (hasCollect && money){
     const dl = live.filter(r => r.status === "delivered");
     const short = dl.filter(r => Number(r.collected_iqd ?? 0) < Number(r.balance_iqd || 0));
     const debt = short.reduce((a, r) => a + (Number(r.balance_iqd || 0) - Number(r.collected_iqd ?? 0)), 0);
@@ -1950,10 +1958,11 @@ function renderDash(){
 
   if (!rows.length){ $("dh-table").innerHTML = `<div class="empty">${t().noOrders}</div>`; return; }
 
+  const money = dashMoney();
   const cols = [
     ["seq", t().colCode, ""], ["user", t().colUser, ""], ["phone", t().colPhone, ""],
-    ["total_iqd", t().colTotal, "money"], ["deposit_iqd", t().colDep, "money"],
-    ["balance_iqd", t().colBal, "money"], ["status", t().colStatus, ""],
+    ...(money ? [["total_iqd", t().colTotal, "money"], ["deposit_iqd", t().colDep, "money"],
+    ["balance_iqd", t().colBal, "money"]] : []), ["status", t().colStatus, ""],
     ["items_count", t().colItems, "money"]
   ];
 
@@ -1965,9 +1974,9 @@ function renderDash(){
       <td class="code num">${r.order_code}</td>
       <td dir="ltr">${r.customers?.instagram_username || "—"}</td>
       <td class="num">${r.customers?.phone || "—"}</td>
-      <td class="num money">${iqd(r.total_iqd)}</td>
+      ${money ? `<td class="num money">${iqd(r.total_iqd)}</td>
       <td class="num money">${iqd(r.deposit_iqd)}</td>
-      <td class="num money bal" style="color:${r.balance_iqd>0?"var(--teal)":"var(--faint)"}">${iqd(r.balance_iqd)}</td>
+      <td class="num money bal" style="color:${r.balance_iqd>0?"var(--teal)":"var(--faint)"}">${iqd(r.balance_iqd)}</td>` : ""}
       <td><span class="chip${r.status==="delivered"||r.status==="cancelled"?" grey":""}">${t().st[r.status]||r.status}</span></td>
       <td class="num money">${r.items_count ?? "—"}</td>
     </tr>`).join("") +
@@ -1994,9 +2003,9 @@ function dashTotals(rows){
     <td class="num">${rows.length}</td>
     <td>${t().orders}${live.length !== rows.length ? ` · ${live.length}` : ""}</td>
     <td></td>
-    <td class="num money">${iqd(sum("total_iqd"))}</td>
+    ${dashMoney() ? `<td class="num money">${iqd(sum("total_iqd"))}</td>
     <td class="num money">${iqd(sum("deposit_iqd"))}</td>
-    <td class="num money bal" style="color:var(--teal)">${iqd(sum("balance_iqd"))}</td>
+    <td class="num money bal" style="color:var(--teal)">${iqd(sum("balance_iqd"))}</td>` : ""}
     <td></td>
     <td class="num money">${items || "—"}</td>
   </tr></tfoot>`;
@@ -2031,6 +2040,7 @@ function govOf(addr){
 // reference. Follows the status chip filter, so e.g. tap "out for delivery"
 // first to export just that batch.
 function exportCourier(){
+  if (!dashMoney()) return;
   let rows = dashRows.filter(r => r.status !== "cancelled");
   if (dashFilter) rows = rows.filter(r => r.status === dashFilter);
   const head = ["reference","customer_name","phone","city","address","cod_amount_iqd","notes"];
@@ -2052,6 +2062,7 @@ function exportCourier(){
 }
 
 function exportDash(){
+  if (!dashMoney()) return;
   const head = ["code","username","phone","total","deposit","balance","status","items","bags","kg"]
     .concat(hasCollect ? ["collected"] : []);
   const lines = [head.join(",")].concat(dashRows.map(r => [
