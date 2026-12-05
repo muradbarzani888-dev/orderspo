@@ -145,7 +145,7 @@ textarea{min-height:72px;font-family:"Noto Kufi Arabic",sans-serif;resize:vertic
 
 <div id="app" class="hide">
   <header>
-    <span class="who">بەخێربێیت <b id="me"></b> <span style="color:#3E545B;font-size:10px">v134</span></span>
+    <span class="who">بەخێربێیت <b id="me"></b> <span style="color:#3E545B;font-size:10px">v135</span></span>
     <button id="l-ku" class="on">KU</button>
     <button id="l-ar">AR</button>
     <button id="out">دەرچوون</button>
@@ -1246,7 +1246,7 @@ async function initCust(){
   const tot = cuRows.reduce((a, r) => a + Number(r.spend_iqd || 0), 0);
   const gtot = cuRows.filter(r => Number(r.spend_iqd) > 1000000)
     .reduce((a, r) => a + Number(r.spend_iqd || 0), 0);
-  $("cu-vipshare").textContent = tot ? `${Math.round(100*gtot/tot)}% ${t().custShare}` : "";
+  $("cu-vipshare").textContent = tot && dashMoney() ? `${Math.round(100*gtot/tot)}% ${t().custShare}` : "";
   $("cu-repn").textContent = cuRows.filter(r => r.orders_n >= 2).length;
   renderCustList();
 }
@@ -1262,8 +1262,8 @@ function renderCustList(){
     <div class="row" data-cust="${r.customer_id}">
       <div class="l"><div class="c" dir="ltr">${cuBadge(r)} ${r.instagram_username || "—"}</div>
         <div class="u num" dir="ltr">${tierName(r)} · ${r.orders_n} ${t().custOrdersN}${r.phone ? " · " + r.phone : ""}</div></div>
-      <div style="text-align:left"><div class="b num" style="color:var(--teal)">${iqd(r.spend_iqd)}</div>
-        ${Number(r.debt_iqd) > 0 ? `<div class="num" style="color:#F09595;font-size:12px">${t().custDebt} ${iqd(r.debt_iqd)}</div>` : ""}</div>
+      ${dashMoney() ? `<div style="text-align:left"><div class="b num" style="color:var(--teal)">${iqd(r.spend_iqd)}</div>
+        ${Number(r.debt_iqd) > 0 ? `<div class="num" style="color:#F09595;font-size:12px">${t().custDebt} ${iqd(r.debt_iqd)}</div>` : ""}</div>` : ""}
     </div>`).join("");
   $("cu-list").querySelectorAll("[data-cust]").forEach(el =>
     el.addEventListener("click", () => openCustomer(el.dataset.cust)));
@@ -1277,11 +1277,12 @@ async function openCustomer(id){
     .eq("customer_id", id).order("cycle_code", { ascending: false }).order("seq");
   $("cu-main").classList.add("hide");
   const box = $("cu-prof"); box.classList.remove("hide");
+  const money = dashMoney();   // staff (Lelaf) see the customer without amounts
   const orows = (os || []).map(o => `
     <div class="row" data-oid="${o.id}">
       <div class="l"><div class="c num">${o.cycle_code}-${String(o.seq).padStart(4,"0")}</div>
         <div class="u">${t().st[o.status] || o.status}</div></div>
-      <div class="b num" style="color:${o.status === "cancelled" ? "var(--faint)" : "var(--teal)"}">${iqd(o.total_iqd)}</div>
+      ${money ? `<div class="b num" style="color:${o.status === "cancelled" ? "var(--faint)" : "var(--teal)"}">${iqd(o.total_iqd)}</div>` : ""}
     </div>`).join("");
   box.innerHTML = `
     <button class="back" id="cu-back">${t().custBack}</button>
@@ -1293,13 +1294,13 @@ async function openCustomer(id){
     ${r.phone ? `<a href="tel:${String(r.phone).replace(/[^\d+]/g,"")}" class="num" dir="ltr"
       style="color:var(--mute);text-decoration:none">📞 ${r.phone}</a>` : ""}
     <div class="tiles" style="margin-top:14px">
-      <div class="tile"><div class="k">${t().custSpend}</div><div class="v num">${iqd(r.spend_iqd)}</div>
-        <div class="sub num">${r.first_cycle || ""} → ${r.last_cycle || ""}</div></div>
-      <div class="tile"><div class="k">${t().custOrdersN}</div><div class="v num">${r.orders_n}</div>
+      ${money ? `<div class="tile"><div class="k">${t().custSpend}</div><div class="v num">${iqd(r.spend_iqd)}</div>
+        <div class="sub num">${r.first_cycle || ""} → ${r.last_cycle || ""}</div></div>` : ""}
+      <div class="tile${money ? "" : " wide"}"><div class="k">${t().custOrdersN}</div><div class="v num">${r.orders_n}</div>
         <div class="sub num">${t().custDeliv} ${r.delivered_n} · ${t().custCanc} ${r.cancelled_n}</div></div>
-      <div class="tile"><div class="k">${t().custOpen}</div><div class="v num">${iqd(r.open_iqd)}</div></div>
+      ${money ? `<div class="tile"><div class="k">${t().custOpen}</div><div class="v num">${iqd(r.open_iqd)}</div></div>
       <div class="tile"><div class="k">${t().custDebt}</div>
-        <div class="v num" style="color:${Number(r.debt_iqd) > 0 ? "#F09595" : "inherit"}">${iqd(r.debt_iqd)}</div></div>
+        <div class="v num" style="color:${Number(r.debt_iqd) > 0 ? "#F09595" : "inherit"}">${iqd(r.debt_iqd)}</div></div>` : ""}
     </div>
     <div style="margin-top:8px">${orows}</div>
     <div id="cu-pmsg"></div>
