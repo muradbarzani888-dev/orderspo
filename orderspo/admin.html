@@ -145,7 +145,7 @@ textarea{min-height:72px;font-family:"Noto Kufi Arabic",sans-serif;resize:vertic
 
 <div id="app" class="hide">
   <header>
-    <span class="who">بەخێربێیت <b id="me"></b> <span style="color:#3E545B;font-size:10px">v135</span></span>
+    <span class="who">بەخێربێیت <b id="me"></b> <span style="color:#3E545B;font-size:10px">v136</span></span>
     <button id="l-ku" class="on">KU</button>
     <button id="l-ar">AR</button>
     <button id="out">دەرچوون</button>
@@ -1509,12 +1509,17 @@ $("lg-go").addEventListener("click", async () => {
 });
 // Phones keep the tab alive for days: on wake, refresh what's on screen and
 // nudge toward a newer deploy instead of silently showing yesterday's data.
-async function checkFresh(){
+async function checkFresh(auto){
   try {
     const html = await (await fetch(location.pathname, { cache: "no-store" })).text();
     const server = (html.match(/>v(\d+)<\/span>/) || [])[1];
     const mine = (document.documentElement.innerHTML.match(/>v(\d+)<\/span>/) || [])[1];
     if (server && mine && +server > +mine && !document.getElementById("upd-bar")){
+      // Coming back to the app with nothing half-typed: just load the new version.
+      const a = document.activeElement;
+      const typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
+      if (auto && !typing && sessionStorage.getItem("spo_rl") !== server){
+        sessionStorage.setItem("spo_rl", server); location.reload(); return; }
       const d = document.createElement("div");
       d.id = "upd-bar";
       d.style.cssText = "position:fixed;bottom:14px;left:14px;right:14px;z-index:99;" +
@@ -1528,11 +1533,15 @@ async function checkFresh(){
 }
 document.addEventListener("visibilitychange", () => {
   if (document.hidden || !me) return;
-  checkFresh();
+  checkFresh(true);
   if (!$("v-shko").classList.contains("hide")) loadShko();
   if (!$("v-home").classList.contains("hide")) loadHome();
 });
-setInterval(checkFresh, 600000);
+setInterval(() => checkFresh(false), 600000);
+// iPhone home-screen apps and restored tabs skip visibilitychange: check on these too.
+window.addEventListener("pageshow", e => { if (e.persisted) checkFresh(true); });
+window.addEventListener("focus", () => checkFresh(true));
+setTimeout(() => checkFresh(true), 1500);
 
 $("out").addEventListener("click", async () => { await db.auth.signOut(); location.reload(); });
 ["ku","ar"].forEach(l => $("l-" + l).addEventListener("click", () => {
