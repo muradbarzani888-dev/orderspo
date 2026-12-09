@@ -145,7 +145,7 @@ textarea{min-height:72px;font-family:"Noto Kufi Arabic",sans-serif;resize:vertic
 
 <div id="app" class="hide">
   <header>
-    <span class="who">بەخێربێیت <b id="me"></b> <span style="color:#3E545B;font-size:10px">v136</span></span>
+    <span class="who">بەخێربێیت <b id="me"></b> <span style="color:#3E545B;font-size:10px">v137</span></span>
     <button id="l-ku" class="on">KU</button>
     <button id="l-ar">AR</button>
     <button id="out">دەرچوون</button>
@@ -161,6 +161,7 @@ textarea{min-height:72px;font-family:"Noto Kufi Arabic",sans-serif;resize:vertic
         <div class="tile"><div class="k" data-t="billed"></div><div class="v num" id="h-billed">—</div></div>
         <div class="tile"><div class="k" data-t="paidUp"></div><div class="v num" id="h-paid">—</div></div>
         <div class="tile"><div class="k" data-t="cod"></div><div class="v num" id="h-cash" style="color:var(--teal)">—</div></div>
+        <div class="tile wide" id="h-circ-tile"><div class="k" data-t="circTitle"></div><div class="v num" id="h-circ" style="color:#F2C36B">—</div><div class="sub" id="h-circ-sub"></div><div id="h-circ-rows" style="margin-top:8px;font-size:12px;line-height:1.9"></div></div>
       </div>
       <div class="nav">
         <button data-go="new" data-t="newOrder"></button>
@@ -705,7 +706,7 @@ const FLOW = ["received","purchased","at_dubai","in_transit","at_erbil","out_for
 const STAGE_LIMITS = { received: 7, purchased: 7, at_dubai: 5, in_transit: 20,
                        at_erbil: 7, out_for_delivery: 7 };
 const T = {
- ku:{cycle:"مانگ",orders:"داواکاری",cod:"پارەی ماوە بۆ کۆکردنەوە",codPending:"ماوە بۆ کۆکردنەوە (بێ گەیەندراوەکان)",billed:"کۆی گشتی مانگ",paidUp:"پێشەکی وەرگیراو",
+ ku:{circTitle:"پارەی لە سووڕاندا (بێ وەسڵ، هەتا شکۆ پۆست)",circDep:"وەسڵی وەرگیراو",circByStage:"بەپێی قۆناغ",circByMonth:"بەپێی مانگ",cycle:"مانگ",orders:"داواکاری",cod:"پارەی ماوە بۆ کۆکردنەوە",codPending:"ماوە بۆ کۆکردنەوە (بێ گەیەندراوەکان)",billed:"کۆی گشتی مانگ",paidUp:"پێشەکی وەرگیراو",
   saveCustomer:"تۆمارکردنی زانیاری کڕیار",newOrder:"داواکاری نوێ",
   pasteMany:"زیادکردنی کۆمەڵ",refresh:"نوێکردنەوە",
   pasteHelp:"ڕیزەکان لە شیتەکە کۆپی بکە و لێرە بیانلکێنە. بەم ڕیزبەندییە: کۆد، ناو، بڕ، ناونیشان، مۆبایل — و ئارەزوومەندانە ستوونی شەشەم: کۆدی جانتا",
@@ -766,7 +767,7 @@ const T = {
   depSt:{confirmed:"پشتڕاستکراوە",rejected:"ڕەتکراوە"},
   st:{received:"وەرگیرا",purchased:"کڕدرا",at_dubai:"لە دوبەی",in_transit:"لە ڕێگادایە",
    at_erbil:"لە هەولێر",out_for_delivery:"لە گەیاندندایە",delivered:"گەیەندرا",cancelled:"هەڵوەشێنراوە"}},
- ar:{cycle:"الشهر",orders:"الطلبات",cod:"المبلغ المتبقي للتحصيل",codPending:"المتبقي للتحصيل (بدون المسلَّم)",billed:"مجموع الشهر",paidUp:"المدفوع مقدماً",
+ ar:{circTitle:"المال الدائر (بدون الوصل، حتى شكو بوست)",circDep:"الوصل المستلم",circByStage:"حسب المرحلة",circByMonth:"حسب الشهر",cycle:"الشهر",orders:"الطلبات",cod:"المبلغ المتبقي للتحصيل",codPending:"المتبقي للتحصيل (بدون المسلَّم)",billed:"مجموع الشهر",paidUp:"المدفوع مقدماً",
   saveCustomer:"حفظ معلومات الزبون",newOrder:"طلب جديد",
   pasteMany:"إضافة مجموعة",refresh:"تحديث",
   pasteHelp:"انسخ الصفوف من الشيت والصقها هنا. بهذا الترتيب: الرمز، الاسم، المبلغ، العنوان، الموبايل — واختيارياً عمود سادس: رمز الكيس",
@@ -1017,7 +1018,38 @@ async function loadHome(){
     $("h-billed").textContent = iqd(sum("total_iqd"));
     $("h-paid").textContent   = iqd(sum("deposit_iqd"));
     $("h-cash").textContent   = iqd(sum("balance_iqd"));
+    loadCirc();
   }
+}
+
+// Money still out: every order from the moment it is typed in until its code is
+// added in SHKO Post (at_erbil = ready for delivery), all months together.
+// The wasl is left out because that money is already in hand.
+async function loadCirc(){
+  const OUT = ["received", "purchased", "at_dubai", "in_transit"];
+  let rows = [];
+  for (let from = 0; ; from += 1000){
+    const { data, error } = await db.from("orders").select("cycle_code,status,total_iqd,deposit_iqd")
+      .in("status", OUT).order("id").range(from, from + 999);
+    if (error){ $("h-circ-sub").textContent = error.message; return; }
+    rows = rows.concat(data || []);
+    if (!data || data.length < 1000) break;
+  }
+  const net = r => Math.max(0, Number(r.total_iqd || 0) - Number(r.deposit_iqd || 0));
+  const tot = rows.reduce((a, r) => a + net(r), 0);
+  const dep = rows.reduce((a, r) => a + Number(r.deposit_iqd || 0), 0);
+  $("h-circ").textContent = iqd(tot);
+  $("h-circ-sub").textContent = `${rows.length} ${t().orders} · ${t().circDep}: ${iqd(dep)}`;
+  const grp = (key, label) => {
+    const m = new Map();
+    rows.forEach(r => { const g = m.get(r[key]) || { n: 0, v: 0 }; g.n++; g.v += net(r); m.set(r[key], g); });
+    return [...m.entries()].map(([k, g]) => ({ k, label: label(k), ...g }));
+  };
+  const line = g => `<div style="display:flex;justify-content:space-between;gap:10px"><span>${g.label} <span style="color:#6B858C">(${g.n})</span></span><span class="num">${iqd(g.v)}</span></div>`;
+  const head = x => `<div style="color:#6B858C;margin-top:4px">${x}</div>`;
+  const st = grp("status", k => t().st[k] || k).sort((a, b) => OUT.indexOf(a.k) - OUT.indexOf(b.k));
+  const cy = grp("cycle_code", k => k).sort((a, b) => a.k < b.k ? -1 : 1);
+  $("h-circ-rows").innerHTML = head(t().circByStage) + st.map(line).join("") + head(t().circByMonth) + cy.map(line).join("");
 }
 
 function rowHtml(o){
