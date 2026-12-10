@@ -145,7 +145,7 @@ textarea{min-height:72px;font-family:"Noto Kufi Arabic",sans-serif;resize:vertic
 
 <div id="app" class="hide">
   <header>
-    <span class="who">بەخێربێیت <b id="me"></b> <span style="color:#3E545B;font-size:10px">v138</span></span>
+    <span class="who">بەخێربێیت <b id="me"></b> <span style="color:#3E545B;font-size:10px">v139</span></span>
     <button id="l-ku" class="on">KU</button>
     <button id="l-ar">AR</button>
     <button id="out">دەرچوون</button>
@@ -2873,7 +2873,8 @@ let skRows = [], skAttachId = null, skInit = false;
 // (before the column existed) are SHKO's.
 // Ayad Delivery (2026-12): a third ledger. Typing a code in any tab does the same
 // thing: the order becomes "at Erbil" for the customer and leaves the circulation.
-const COURIERS = [{ id: "shko", name: "SHKO Post" }, { id: "ayad", name: "Ayad Delivery" }, { id: "nihad", name: "Nihad" }];
+const COURIERS = [{ id: "shko", name: "SHKO Post" }, { id: "ayad", name: "Ayad Delivery" }];
+// Nihad (courier until 2026-09) has no tab any more; his 68 old rows stay in the table.
 let skCourier = "shko", skHasCourier = true;
 const rowCourier = r => r.courier || "shko";
 const skMine = () => skRows.filter(r => rowCourier(r) === skCourier);
